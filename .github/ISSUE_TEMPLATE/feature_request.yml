@@ -1,0 +1,55 @@
+name: Feature request
+description: Suggest a new skill or an improvement to an existing one.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion. Please check the
+        [README](https://github.com/mageyuki/skills#readme) first; the skill or feature may
+        already exist.
+
+        Skills in this repository are designed to be portable and public (with any
+        cross-skill or agent requirements stated explicitly), to keep bundled helper scripts
+        and standard tests within the Python 3 standard library, and to be listed with a
+        semantic version in `index.json`. See
+        [CONTRIBUTING.md](https://github.com/mageyuki/skills/blob/main/CONTRIBUTING.md#design-principles).
+
+        **This issue will be public.** Do not paste credentials, tokens, private keys, or
+        private or tenant data.
+  - type: dropdown
+    id: request-type
+    attributes:
+      label: Request type
+      options:
+        - New skill
+        - Improvement to an existing skill
+        - Registry / validation / CI
+        - Documentation / Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do, and what makes it hard or impossible today?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: How should the skill or repository behave? For a new skill, describe when an agent should use it and what it should do.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches, existing skills or workarounds you have tried or considered.
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Anything else that helps, such as links or made-up examples.

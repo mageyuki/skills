@@ -118,7 +118,7 @@ cp -R "mageyuki-skills/${skill:?Select a skill first}" "$HOME/.grok/skills/"
 
 | Skill | Version | Purpose |
 |---|---:|---|
-| `research-workflow` | `0.1.0` | Durable, evidence-first workflows for multi-source research, comparisons, estimates, architecture research, incidents, and refreshes. |
+| `research-workflow` | `0.1.1` | Durable, evidence-first workflows for multi-source research, comparisons, estimates, architecture research, incidents, and refreshes. |
 | `intent-discovery` | `0.1.0` | Gentle, evidence-aware discovery when product intent remains materially unresolved. |
 | `design-pressure-test` | `0.1.0` | Focused adversarial testing of material assumptions in an approved design when explicitly requested or risk-triggered. |
 | `test-audit` | `0.1.0` | Contract-first judgment on whether a test is needed, reliable test authoring, and explicitly scoped inventory or pruning. |
@@ -129,11 +129,15 @@ The `main` branch is the latest channel. Every change to a skill payload must bu
 
 Local installations are updated with `npx skills update` when installed by the optional CLI, or by pulling the source clone and copying the skill directory again.
 
-After bootstrap, publish an update by pushing a reviewed commit to a temporary candidate branch, waiting for the `validate` status on that exact SHA, and then fast-forwarding `main` to the same SHA without merge or rebase.
+Updates reach `main` only through pull requests. The `protect-main` ruleset requires the `validate` check to pass on an up-to-date pull request branch before it can be merged.
 
 ## Adding a skill
 
 Add a skill in its own directory with a `SKILL.md`, list every payload file in `index.json`, assign an initial semantic version, add focused tests, and add a catalog entry above. Removing or renaming a skill requires an explicit migration note.
+
+## Contributing
+
+Bug reports, skill ideas, and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, the test command, and the pull request checklist. Everyone taking part is expected to follow [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## Availability
 
