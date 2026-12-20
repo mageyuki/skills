@@ -1,0 +1,107 @@
+name: Bug report
+description: Report a skill, registry or documentation problem that does not work as described.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+
+        **Security vulnerabilities do not belong here.** Report them privately through
+        [GitHub private vulnerability reporting](https://github.com/mageyuki/skills/security/advisories/new)
+        (see [SECURITY.md](https://github.com/mageyuki/skills/blob/main/SECURITY.md)).
+
+        **This issue will be public.** Never paste credentials, tokens, private keys, personal
+        home directory paths, or private or tenant data. Replace them with placeholders or a
+        small, made-up example.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected skill or area
+      options:
+        - research-workflow
+        - intent-discovery
+        - design-pressure-test
+        - test-audit
+        - Registry / index.json / CI
+        - Documentation / Other
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What went wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: |
+        How can the problem be reproduced? Include the command or the prompt you gave your
+        agent, cut down to a small, made-up example.
+      placeholder: |
+        1. Install the skill with ...
+        2. Ask the agent to ...
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Skill version or commit SHA
+      description: The skill's version from `index.json` or the README, or the commit of your copy (`git rev-parse --short HEAD`).
+      placeholder: e.g. 0.1.1 or abc1234
+    validations:
+      required: true
+  - type: dropdown
+    id: installation
+    attributes:
+      label: Agent / installation method
+      options:
+        - OpenCode (remote registry)
+        - Vercel Labs skills CLI
+        - Manual copy (Claude Code / Codex / Gemini CLI / Copilot / Cursor / Grok Build)
+        - Local test / CI
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system and Python version
+      description: Optional. Most useful for helper script and test problems.
+      placeholder: e.g. Ubuntu 24.04, Python 3.12
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant command output or error details
+      description: |
+        Optional. Paste only the lines that show the problem.
+        **Check that they contain no credentials, home directory paths or other private data.**
+      render: text
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Before submitting
+      options:
+        - label: I removed all credentials, tokens, private keys, and private or tenant data from this report.
+          required: true
+        - label: I searched the existing issues for this problem.
+          required: false
