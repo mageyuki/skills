@@ -1,0 +1,125 @@
+name: Dependabot Auto-Merge
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Log matching PRs without enabling auto-merge"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: dependabot-automerge
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  automerge:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Enable squash auto-merge on eligible Dependabot PRs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          DRY_RUN: ${{ inputs.dry_run == true }}
+        run: |
+          set -euo pipefail
+
+          prs_json="$(
+            gh api --paginate "repos/${REPO}/pulls?state=open&per_page=100" \
+              | jq -s 'add // []'
+          )"
+
+          candidate_lines="$(
+            jq -r '
+              .[]
+              | select(
+                  .user.login == "dependabot[bot]"
+                  and .user.type == "Bot"
+                  and .draft == false
+                  and .base.ref == "main"
+                  and .head.repo != null
+                  and .base.repo != null
+                  and (.head.repo.full_name == .base.repo.full_name)
+                )
+              | "\(.number)\t\(.auto_merge == null)"
+            ' <<<"$prs_json"
+          )"
+
+          if [[ -z "$candidate_lines" ]]; then
+            echo "No eligible open Dependabot PRs found."
+            exit 0
+          fi
+
+          failed_count=0
+
+          while IFS=$'\t' read -r num rest_auto_merge_null; do
+            [[ -n "$num" ]] || continue
+
+            if [[ ! "$num" =~ ^[0-9]+$ ]]; then
+              echo "::warning::Skipping unexpected PR number: ${num}"
+              continue
+            fi
+
+            if [[ "$rest_auto_merge_null" != "true" ]]; then
+              echo "PR #${num} already has auto-merge enabled (REST); skipping."
+              continue
+            fi
+
+            if ! pr_view="$(
+              gh pr view "$num" -R "$REPO" \
+                --json state,isDraft,isCrossRepository,baseRefName,author,autoMergeRequest
+            )"; then
+              echo "::warning::Failed to inspect PR #${num}; skipping."
+              failed_count=$((failed_count + 1))
+              continue
+            fi
+
+            if ! jq -e '
+              .state == "OPEN"
+              and .isDraft == false
+              and .isCrossRepository == false
+              and .baseRefName == "main"
+              and .author.is_bot == true
+              and (
+                .author.login == "app/dependabot"
+                or .author.login == "dependabot[bot]"
+                or .author.login == "dependabot"
+              )
+            ' <<<"$pr_view" >/dev/null; then
+              echo "PR #${num} failed GraphQL eligibility re-check; skipping."
+              continue
+            fi
+
+            if ! jq -e '.autoMergeRequest == null' <<<"$pr_view" >/dev/null; then
+              echo "PR #${num} already has auto-merge enabled (GraphQL); skipping."
+              continue
+            fi
+
+            if [[ "${DRY_RUN:-false}" == "true" ]]; then
+              echo "[dry-run] Would enable squash auto-merge on PR #${num}"
+            else
+              if gh pr merge "$num" -R "$REPO" --auto --squash; then
+                echo "Enabled squash auto-merge on PR #${num}"
+              else
+                echo "::warning::Failed to enable squash auto-merge on PR #${num}; continuing."
+                failed_count=$((failed_count + 1))
+              fi
+            fi
+          done <<<"$candidate_lines"
+
+          if (( failed_count > 0 )); then
+            echo "::error::Failed to process ${failed_count} eligible Dependabot PR(s)."
+            exit 1
+          fi
