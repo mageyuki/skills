@@ -24,6 +24,7 @@ body:
         - intent-discovery
         - design-pressure-test
         - test-audit
+        - verification-before-completion
         - Registry / index.json / CI
         - Documentation / Other
     validations:
