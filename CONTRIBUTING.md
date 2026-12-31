@@ -111,6 +111,7 @@ Where things live:
 | `intent-discovery/` | `intent-discovery` skill |
 | `design-pressure-test/` | `design-pressure-test` skill |
 | `test-audit/` | `test-audit` skill and its `INVENTORY.md` and `RELIABILITY.md` guides |
+| `verification-before-completion/` | `verification-before-completion` skill |
 | `tests/` | `unittest` suites for the registry, each skill and OpenCode discovery; `tests/evals/` holds evaluation cases and rubrics |
 | `docs/` | Design notes, implementation plans and evaluation records from earlier changes |
 | `.github/` | CI workflow, the `protect-main` branch ruleset, issue and pull request templates, and Dependabot configuration |
